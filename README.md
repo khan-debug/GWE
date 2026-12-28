@@ -1,12 +1,11 @@
 # GWE: GNOME Wallpaper Engine
 
-A keyboard-driven wallpaper picker for GNOME, with live image previews. Built with `kitty` and `fzf`.
+A keyboard-driven wallpaper gallery for GNOME with live image previews, built with `kitty` and `fzf`.
 
 ## Features
 
-- Opens with `Super+W`
-- Fuzzy search through your wallpapers
-- Image preview in the terminal
+- Opens with `Super+W` or from your app grid
+- Fuzzy search with image preview
 - Applies to both light and dark mode
 - Optional bundled wallpapers
 
@@ -14,52 +13,52 @@ A keyboard-driven wallpaper picker for GNOME, with live image previews. Built wi
 
 - GNOME
 - `kitty` and `fzf` 0.58+ (the installer handles these)
-- Package manager: `dnf`, `apt`, `pacman` or `zypper`
 
 ## Install
-
-One command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/khan-debug/GWE/main/install.sh | bash
 ```
 
-Custom shortcut (default is `Super+W`):
+Custom shortcut:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/khan-debug/GWE/main/install.sh | bash -s -- '<Super>e'
 ```
 
-Or from a clone:
-
-```bash
-git clone https://github.com/khan-debug/GWE.git
-bash GWE/install.sh
-```
-
-Run it as your normal user, not with `sudo`. The installer asks whether to copy the bundled wallpapers. If you say no, it creates an empty `~/Pictures/Wallpapers`.
+Run it as your normal user, not with `sudo`.
 
 ## Usage
 
 | Key | Action |
 |---|---|
-| `Super+W` | Open the picker |
+| `Super+W` | Open GWE |
 | Type | Filter wallpapers |
 | `Up` / `Down` | Browse |
-| `Enter` | Apply |
+| `Enter` | Apply and close |
+| `Ctrl-L` | Reload the list |
 | `Esc` | Close |
 
 Add your own `.jpg`, `.jpeg`, `.png` or `.webp` files to `~/Pictures/Wallpapers`.
 
-## Configuration
+## Project layout
 
-- **Wallpaper folder:** edit `DIR` in `~/.local/bin/gwe`
-- **Window size:** edit the shortcut command in Settings → Keyboard → Custom Shortcuts
+```
+GWE/
+├── gwe
+├── install.sh
+├── logo.png
+├── README.md
+└── Wallpapers/
+```
+
+Installed to `~/.local/bin/gwe/`, with a desktop entry in `~/.local/share/applications/`.
 
 ## Uninstall
 
 ```bash
-rm ~/.local/bin/gwe
+rm -rf ~/.local/bin/gwe
+rm ~/.local/share/applications/gwe.desktop
 ```
 
 Then delete the `GWE` shortcut in Settings. Your wallpapers are kept.

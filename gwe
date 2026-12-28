@@ -1,21 +1,34 @@
 #!/usr/bin/env bash
-if [ "$1" = "--preview" ]; then
+# GWE - GNOME Wallpaper Engine
+export PATH="$HOME/.local/bin:$PATH" SHELL=/bin/bash
+export SELF="$(realpath "$0")"
+DIR="$HOME/Pictures/Wallpapers"
+
+case "$1" in
+--preview)
     kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin=no \
         --place="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}@0x0" "$2" |
         sed '$d' | sed $'$s/$/\e[m/'
-    exit
-fi
+    exit ;;
+--list)
+    find -L "$DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort
+    exit ;;
+--apply)
+    gsettings set org.gnome.desktop.background picture-uri "file://$2"
+    gsettings set org.gnome.desktop.background picture-uri-dark "file://$2"
+    exit ;;
+--run) ;;
+*)
+    exec kitty --class gwe -o remember_window_size=no \
+        -o initial_window_width=1163 -o initial_window_height=638 \
+        -o window_padding_width=4 "$SELF" --run ;;
+esac
 
-export SHELL=/bin/bash
-export SELF="$(realpath "$0")"
-DIR="$HOME/Pictures/Wallpapers"   # your folder
-
-file=$(find -L "$DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort |
-  fzf --layout=reverse --delimiter=/ --with-nth=-1 \
-      --border=rounded --border-label=' wallpaper menu ' \
-      --input-border --list-border \
-      --preview='"$SELF" --preview {}' --preview-window=right,65%,border-rounded)
-
-[ -z "$file" ] && exit
-gsettings set org.gnome.desktop.background picture-uri "file://$file"
-gsettings set org.gnome.desktop.background picture-uri-dark "file://$file"
+mkdir -p "$DIR"
+"$SELF" --list |
+fzf --layout=reverse --delimiter=/ --with-nth=-1 --prompt='> ' \
+    --border=rounded --border-label=' GWE ' --input-border --list-border \
+    --header='enter: apply · ctrl-l: reload · esc: close' \
+    --preview='"$SELF" --preview {}' --preview-window=right,65%,border-rounded \
+    --bind='enter:execute-silent("$SELF" --apply {})+abort' \
+    --bind='ctrl-l:reload("$SELF" --list)'
